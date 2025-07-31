@@ -9,6 +9,7 @@ const STATES = {
 }
 const GRAVITY = 1;
 const MAX_VELOCITY = 20;
+let windowsSizeK = 1;
 let tubes = [];
 
 function resetGame() {
@@ -26,7 +27,7 @@ function loseGame() {
 const flappyBird = {
     y: 0,
     velocity: 0,
-    jump: function () { this.velocity = -MAX_VELOCITY },
+    jump: function () { this.velocity = -MAX_VELOCITY * windowsSizeK },
     hitbox: {
         width: 50,
         height: 35,
@@ -54,13 +55,11 @@ function createTubeElement(tube) {
 }
 
 function render() {
-    console.log(flappyBird.y)
-    console.log(flappyBird.velocity)
     document.querySelector("#flappyBird").style.top = flappyBird.y + "px";
     // document.querySelectorAll(".tubes").forEach(t=> tubes.find(tube=>tube.id === +t.dataset.id) )
     tubes.map(t => {
         if (t.id == null) {
-            document.createElement
+            // document.createElement("div");
         }
     })
 }
@@ -71,18 +70,18 @@ function game_tick() {
         height: bodyRect.height,
         width: bodyRect.width
     }
+    windowsSizeK = windowSize.height / 953;
+    console.log(windowsSizeK);
+    flappyBird.velocity = flappyBird.velocity + GRAVITY * windowsSizeK < MAX_VELOCITY * windowsSizeK ? flappyBird.velocity + GRAVITY * windowsSizeK : MAX_VELOCITY * windowsSizeK;
 
-    flappyBird.velocity = flappyBird.velocity + GRAVITY < MAX_VELOCITY ? flappyBird.velocity + GRAVITY : MAX_VELOCITY;
     flappyBird.y += flappyBird.velocity;
 
-    if(flappyBird.y > windowSize.height - flappyBird.hitbox.height){
+    if (flappyBird.y > windowSize.height - flappyBird.hitbox.height) {
         flappyBird.y = windowSize.height - flappyBird.hitbox.height;
     }
 
-    if (new Date().getSeconds() % 2 == 0) {
-        tubes.push(new Tube());
-    }
     tubes.forEach(t => t.x += 1);
+
     render();
 }
 
