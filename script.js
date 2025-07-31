@@ -60,9 +60,16 @@ const flappyBird = {
     jump: function () { this.velocity = CONST.MAX_VELOCITY; },
 }
 
-function Tube(passageHeight = Math.random() * 0.7 + 0.15) {
+function Tube(passageHeight = Math.random() * 0.3 + 0.3) {
     this.passageHeight = passageHeight;
     this.x = CONST.WINDOW_SIZE.WIDTH + CONST.TUBE.WIDTH;
+    this.setPassageHeight = function (ph = Math.random() * 0.3 + 0.3) {
+        if (this?.elements.length) {
+            const [bottomTube, topTube] = this.elements;
+            bottomTube.style.bottom = ph * CONST.WINDOW_SIZE.HEIGHT - CONST.TUBE.HEIGHT + "px";
+            topTube.style.bottom = ph * CONST.WINDOW_SIZE.HEIGHT + CONST.TUBE.PASSAGE_DISTANCE + "px";
+        }
+    }
 }
 
 let tubes = [new Tube(), new Tube(), new Tube()];
@@ -82,11 +89,8 @@ function createTubeElement(tube) {
     [topTube, bottomTube].map(setTubeProperties);
     topTube.style.transform = "rotate(180deg)";
 
-    bottomTube.style.bottom = tube.passageHeight * CONST.WINDOW_SIZE.HEIGHT - CONST.TUBE.HEIGHT + "px";
-    topTube.style.bottom = tube.passageHeight * CONST.WINDOW_SIZE.HEIGHT + CONST.TUBE.PASSAGE_DISTANCE + "px";
-
     tube.elements = [bottomTube, topTube];
-
+    tube.setPassageHeight();
     document.querySelector("#game-field").append(topTube, bottomTube);
 }
 
@@ -118,6 +122,7 @@ function game_tick() {
         t.x -= CONST.TUBE.SPEED;
         if (t.x < -CONST.TUBE.WIDTH) {
             t.x = -CONST.TUBE.WIDTH + CONST.TUBE.GAP * 3;
+            t.setPassageHeight();
         }
     });
 
