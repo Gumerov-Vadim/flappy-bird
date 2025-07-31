@@ -52,9 +52,9 @@ function loseGame() {
 }
 
 const flappyBird = {
-    y: 0,
+    y: CONST.WINDOW_SIZE.height / 2,
     velocity: 0,
-    jump: function () { this.velocity = -CONST.MAX_VELOCITY; },
+    jump: function () { this.velocity = CONST.MAX_VELOCITY; },
 }
 
 function Tube(h = Math.random() * 0.7 + 0.15, d = 200) {
@@ -78,7 +78,7 @@ function createTubeElement(tube) {
 }
 
 function render() {
-    ELEMENTS.FLAPPY_BIRD.style.top = flappyBird.y + "px";
+    ELEMENTS.FLAPPY_BIRD.style.bottom = flappyBird.y + "px";
     // document.querySelectorAll(".tubes").forEach(t=> tubes.find(tube=>tube.id === +t.dataset.id) )
     tubes.map(t => {
         if (t.id == null) {
@@ -93,12 +93,14 @@ function updateElementStyle() {
 function game_tick() {
     const { GRAVITY, MAX_VELOCITY, WINDOW_SIZE } = CONST;
 
-    flappyBird.velocity = flappyBird.velocity + GRAVITY < MAX_VELOCITY ? flappyBird.velocity + GRAVITY : MAX_VELOCITY;
+    flappyBird.velocity = flappyBird.velocity - GRAVITY < MAX_VELOCITY ? flappyBird.velocity - GRAVITY : -MAX_VELOCITY;
 
     flappyBird.y += flappyBird.velocity;
 
-    if (flappyBird.y > WINDOW_SIZE.height - CONST.FLAPPY_BIRD.HEIGHT) {
-        flappyBird.y = WINDOW_SIZE.height - CONST.FLAPPY_BIRD.HEIGHT;
+    flappyBirdHitbox = ELEMENTS.FLAPPY_BIRD.getBoundingClientRect();
+    // console.log(flappyBird.y, WINDOW_SIZE.height, flappyBirdHitbox)
+    if (flappyBird.y < 0) {
+        flappyBird.y = 0;
     }
 
     tubes.forEach(t => t.x += 1);
