@@ -41,6 +41,7 @@ body {
     position: absolute;
     bottom: 40%;
     z-index: 2;
+    animation: flappy-bird-falling 1s linear infinite;
 }
 
 .tube {
@@ -73,5 +74,25 @@ body {
 
     100% {
         background-position: 0 0;
+    }
+}
+
+@keyframes flappy-bird-flap {
+    0% {
+        transform: rotate(-45deg);
+    }
+    50%{
+        transform: rotate(-45deg);
+    }
+    100%{
+        transform: rotate(0);
+    }
+}
+@keyframes flappy-bird-falling {
+    0%{
+        transform: rotate(0);
+    }
+    100%{
+        transform: rotate(45deg);
     }
 }

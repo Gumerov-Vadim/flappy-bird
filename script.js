@@ -82,9 +82,23 @@ function Tube(passageHeight = Math.random() * 0.3 + 0.3) {
 const flappyBird = {
     y: CONST.WINDOW_SIZE.HEIGHT / 2,
     velocity: 0,
-    jump: function () { this.velocity = CONST.MAX_VELOCITY; },
+    jump: function () {
+        this.velocity = CONST.MAX_VELOCITY;
+        ELEMENTS.FLAPPY_BIRD.style.animation = 'none';
+        setTimeout(() => {
+            ELEMENTS.FLAPPY_BIRD.style.animation = 'flappy-bird-flap 0.3s linear 1';
+        }, 0);
+    },
 }
 
+ELEMENTS.FLAPPY_BIRD.addEventListener('animationend', (event) => {
+    if (event.animationName === 'flappy-bird-flap') {
+        ELEMENTS.FLAPPY_BIRD.style.animation = 'none';
+        setTimeout(() => {
+            ELEMENTS.FLAPPY_BIRD.style.animation = 'flappy-bird-falling 0.15s linear 1 forwards';
+        }, 0);
+    }
+})
 
 const div1 = document.createElement("div");
 const div2 = document.createElement("div");
@@ -171,7 +185,7 @@ function game_tick() {
         }
     });
 
-    if(isLose())
+    if (isLose())
         console.log("lose");
     render();
 }
