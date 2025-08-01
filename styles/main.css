@@ -40,7 +40,6 @@ body {
     height: 35px;
     position: absolute;
     bottom: 40%;
-    left: 150px;
     z-index: 2;
 }
 
@@ -50,8 +49,6 @@ body {
     position: absolute;
     background-image: url("../assets/sprites/pipe-green.png");
     background-size: contain;
-    /* top: 40%; */
-    /* right: 10%; */
 }
 
 #ground {

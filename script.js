@@ -11,6 +11,7 @@ const STATES = {
     menu: false,
 }
 const ELEMENTS = {
+    GAME_FIELD: document.querySelector("#game-field"),
     FLAPPY_BIRD: document.querySelector("#flappyBird"),
     GROUND: document.querySelector("#ground"),
 }
@@ -34,6 +35,7 @@ function updateCONST(k) {
     CONST.FLAPPY_BIRD = {
         HEIGHT: k * 35,
         WIDTH: k * 50,
+        X: 150 * k,
     };
     CONST.TUBE = {
         HEIGHT: 535.38 * k, //320
@@ -61,23 +63,46 @@ function loseGame() {
 
 }
 
+
 let tubes = [new Tube(), new Tube(), new Tube()];
-const flappyBird = {
-    y: CONST.WINDOW_SIZE.HEIGHT / 2,
-    velocity: 0,
-    jump: function () { this.velocity = CONST.MAX_VELOCITY; },
-}
 
 function Tube(passageHeight = Math.random() * 0.3 + 0.3) {
     this.passageHeight = passageHeight;
     this.x = CONST.WINDOW_SIZE.WIDTH + CONST.TUBE.WIDTH;
     this.setPassageHeight = function (ph = Math.random() * 0.3 + 0.3) {
         if (this?.elements.length) {
+            this.passageHeight = ph;
             const [bottomTube, topTube] = this.elements;
             bottomTube.style.bottom = ph * CONST.WINDOW_SIZE.HEIGHT - CONST.TUBE.HEIGHT + "px";
             topTube.style.bottom = ph * CONST.WINDOW_SIZE.HEIGHT + CONST.TUBE.PASSAGE_DISTANCE + "px";
         }
     }
+}
+
+const flappyBird = {
+    y: CONST.WINDOW_SIZE.HEIGHT / 2,
+    velocity: 0,
+    jump: function () { this.velocity = CONST.MAX_VELOCITY; },
+}
+
+
+const div1 = document.createElement("div");
+const div2 = document.createElement("div");
+const div3 = document.createElement("div");
+const div4 = document.createElement("div");
+const divs = [div1, div2, div3, div4];
+function setProrties(div) {
+    div.style.backgroundColor = "red";
+    div.style.position = "absolute";
+}
+divs.map(setProrties);
+
+divs.forEach(div => {
+    ELEMENTS.GAME_FIELD.append(div);
+});
+
+function isLose() {
+    return tubes.some(tube => Math.abs(tube.x + CONST.TUBE.WIDTH / 2 - (CONST.FLAPPY_BIRD.X + CONST.FLAPPY_BIRD.WIDTH / 2)) < CONST.TUBE.WIDTH / 2 + CONST.FLAPPY_BIRD.WIDTH / 2 && !(flappyBird.y > tube.passageHeight * CONST.WINDOW_SIZE.HEIGHT && flappyBird.y + CONST.FLAPPY_BIRD.HEIGHT < tube.passageHeight * CONST.WINDOW_SIZE.HEIGHT + CONST.TUBE.PASSAGE_DISTANCE));
 }
 
 let counts = 0;
@@ -113,6 +138,7 @@ function render() {
 function updateElementStyle() {
     ELEMENTS.FLAPPY_BIRD.style.width = CONST.FLAPPY_BIRD.WIDTH + "px";
     ELEMENTS.FLAPPY_BIRD.style.height = CONST.FLAPPY_BIRD.HEIGHT + "px";
+    ELEMENTS.FLAPPY_BIRD.style.left = CONST.FLAPPY_BIRD.X + "px";
     tubes.forEach(tube => {
         tube.elements.map(tubeElement => {
             tubeElement.style.width = CONST.TUBE.WIDTH + "px";
@@ -121,9 +147,10 @@ function updateElementStyle() {
         });
     });
     ELEMENTS.GROUND.style.animationDuration = CONST.GROUND.ANIMATION_DURATION + "s";
-    ELEMENTS.GROUND.style.height = CONST.GROUND.HEIGHT;
+    ELEMENTS.GROUND.style.height = CONST.GROUND.HEIGHT + "px";
 }
 updateElementStyle();
+
 function game_tick() {
     const { GRAVITY, MAX_VELOCITY, WINDOW_SIZE } = CONST;
 
@@ -144,6 +171,8 @@ function game_tick() {
         }
     });
 
+    if(isLose())
+        console.log("lose");
     render();
 }
 
