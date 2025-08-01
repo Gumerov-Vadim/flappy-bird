@@ -14,6 +14,7 @@ const ELEMENTS = {
     GAME_FIELD: document.querySelector("#game-field"),
     FLAPPY_BIRD: document.querySelector("#flappyBird"),
     GROUND: document.querySelector("#ground"),
+    SCOREBOARD: document.querySelector("#scoreboard"),
 }
 
 const CONST = {
@@ -47,6 +48,10 @@ function updateCONST(k) {
     CONST.GROUND = {
         HEIGHT: 85 * k,
         ANIMATION_DURATION: 0.115 / k,
+    }
+    CONST.SCOREBOARD = {
+        HEIGHT: 40 * k,
+        TOP: 40 * k,
     }
 }
 updateCONST(window.innerHeight / 953);
@@ -100,26 +105,57 @@ ELEMENTS.FLAPPY_BIRD.addEventListener('animationend', (event) => {
     }
 })
 
-const div1 = document.createElement("div");
-const div2 = document.createElement("div");
-const div3 = document.createElement("div");
-const div4 = document.createElement("div");
-const divs = [div1, div2, div3, div4];
-function setProrties(div) {
-    div.style.backgroundColor = "red";
-    div.style.position = "absolute";
-}
-divs.map(setProrties);
-
-divs.forEach(div => {
-    ELEMENTS.GAME_FIELD.append(div);
-});
-
 function isLose() {
     return tubes.some(tube => Math.abs(tube.x + CONST.TUBE.WIDTH / 2 - (CONST.FLAPPY_BIRD.X + CONST.FLAPPY_BIRD.WIDTH / 2)) < CONST.TUBE.WIDTH / 2 + CONST.FLAPPY_BIRD.WIDTH / 2 && !(flappyBird.y > tube.passageHeight * CONST.WINDOW_SIZE.HEIGHT && flappyBird.y + CONST.FLAPPY_BIRD.HEIGHT < tube.passageHeight * CONST.WINDOW_SIZE.HEIGHT + CONST.TUBE.PASSAGE_DISTANCE));
 }
 
-let counts = 0;
+class Scoreboard{
+    constructor(){
+        this.score = 1;
+    }
+    inc(){
+        this.score++;
+        this.updateScoreboard()
+    }
+    getScoreIMGURL(number){
+        switch(number){
+            case 0:
+                return 'url("assets/sprites/0.png")';
+            case 1:
+                return 'url("assets/sprites/1.png")';
+            case 2:
+                return 'url("assets/sprites/2.png")';
+            case 3:
+                return 'url("assets/sprites/3.png")';
+            case 4:
+                return 'url("assets/sprites/4.png")';
+            case 5:
+                return 'url("assets/sprites/5.png")';
+            case 6:
+                return 'url("assets/sprites/6.png")';
+            case 7:
+                return 'url("assets/sprites/7.png")';
+            case 8:
+                return 'url("assets/sprites/8.png")';
+            case 9:
+                return 'url("assets/sprites/9.png")';
+        }
+    }
+    updateScoreboard(){
+        ELEMENTS.SCOREBOARD.innerHTML = "";
+        
+        const urls = this.score.toString().split("")
+        .map(n=>this.getScoreIMGURL(+n));
+        
+        urls.forEach(url=>{
+            const number = document.createElement("div");
+            number.style.backgroundImage = url;
+            number.classList.add("score-number");
+            ELEMENTS.SCOREBOARD.append(number);
+        });
+    }
+}
+const scoreboard = new Scoreboard();
 
 function createTubeElement(tube) {
     function setTubeProperties(tubeElement) {
@@ -162,6 +198,9 @@ function updateElementStyle() {
     });
     ELEMENTS.GROUND.style.animationDuration = CONST.GROUND.ANIMATION_DURATION + "s";
     ELEMENTS.GROUND.style.height = CONST.GROUND.HEIGHT + "px";
+    
+    ELEMENTS.SCOREBOARD.style.top = CONST.SCOREBOARD.TOP + "px";
+    ELEMENTS.SCOREBOARD.style.height = CONST.SCOREBOARD.HEIGHT + "px";
 }
 updateElementStyle();
 
@@ -182,6 +221,7 @@ function game_tick() {
         if (t.x < -CONST.TUBE.WIDTH) {
             t.x = -CONST.TUBE.WIDTH + CONST.TUBE.GAP * 3;
             t.setPassageHeight();
+            scoreboard.inc();
         }
     });
 

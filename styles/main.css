@@ -41,7 +41,6 @@ body {
     position: absolute;
     bottom: 40%;
     z-index: 2;
-    animation: flappy-bird-falling 1s linear infinite;
 }
 
 .tube {
@@ -61,6 +60,21 @@ body {
     left: 0;
     z-index: 1;
     animation: ground-movement 0.115s linear infinite;
+}
+#scoreboard{
+    position: absolute;
+    top: 10px;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+    z-index: 3;
+    width: 100%;
+}
+.score-number{
+    background-repeat: no-repeat;
+    background-size: contain;
+    height: 100%;
+    aspect-ratio: 2/3;
 }
 
 @keyframes ground-movement {
