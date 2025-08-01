@@ -35,18 +35,16 @@ function updateCONST(k) {
         HEIGHT: k * 35,
         WIDTH: k * 50,
     };
-    const fbSpeed = 4 * k;
     CONST.TUBE = {
         HEIGHT: 535.38 * k, //320
         WIDTH: 87 * k, //52
-        //DISTANCE: 156 * k,
         GAP: bodyRect.width / 2,
         PASSAGE_DISTANCE: 200 * k,
-        SPEED: fbSpeed,
+        SPEED: 4 * k,
     };
     CONST.GROUND = {
-        HEIGHT: 58 * k,
-        ANIMATION_DURATION: 0.115 / k,//fbSpeed,
+        HEIGHT: 85 * k,
+        ANIMATION_DURATION: 0.115 / k,
     }
 }
 updateCONST(window.innerHeight / 953);
@@ -123,6 +121,7 @@ function updateElementStyle() {
         });
     });
     ELEMENTS.GROUND.style.animationDuration = CONST.GROUND.ANIMATION_DURATION + "s";
+    ELEMENTS.GROUND.style.height = CONST.GROUND.HEIGHT;
 }
 updateElementStyle();
 function game_tick() {
@@ -133,8 +132,8 @@ function game_tick() {
     flappyBird.y += flappyBird.velocity * ALPHA;
 
     flappyBirdHitbox = ELEMENTS.FLAPPY_BIRD.getBoundingClientRect();
-    if (flappyBird.y < 0) {
-        flappyBird.y = 0;
+    if (flappyBird.y < CONST.GROUND.HEIGHT) {
+        flappyBird.y = CONST.GROUND.HEIGHT;
     }
 
     tubes.forEach(t => {
