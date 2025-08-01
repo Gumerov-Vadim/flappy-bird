@@ -8,12 +8,14 @@ body {
     box-sizing: border-box;
     overflow: hidden;
 }
-#game-field{
+
+#game-field {
     position: relative;
     width: 100%;
     height: 100%;
     overflow: hidden;
 }
+
 .background {
     position: absolute;
     top: 0;
@@ -31,7 +33,7 @@ body {
 }
 
 #flappyBird {
-    transform: rotate(45deg);
+    /* transform: rotate(45deg); */
     background-image: url("../assets/sprites/yellowbird-midflap.png");
     background-size: contain;
     width: 50px;
@@ -41,13 +43,37 @@ body {
     left: 150px;
 }
 
-.tube{
+.tube {
     width: 52px;
     height: 320px;
     position: absolute;
-    /* transform:translateX(-20px); */
     background-image: url("../assets/sprites/pipe-green.png");
     background-size: contain;
     /* top: 40%; */
     /* right: 10%; */
+}
+
+#ground {
+    position: absolute;
+    bottom: 0;
+    background-image: url("../assets/sprites/base.png");
+    width: 100%;
+    height: 85px;
+    left: 0;
+    z-index: 1;
+    animation: ground-movement 0.115s linear infinite;
+}
+
+@keyframes ground-movement {
+    0% {
+        background-position: 0 0;
+    }
+
+    99.99% {
+        background-position: -24px 0;
+    }
+
+    100% {
+        background-position: 0 0;
+    }
 }

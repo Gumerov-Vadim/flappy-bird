@@ -1,4 +1,4 @@
-const FPS = 70;
+const FPS = 60;
 const TICKS_COUNT = 1000 / FPS;
 const ALPHA = 50 / FPS;
 const GAME_STATES = {
@@ -12,6 +12,7 @@ const STATES = {
 }
 const ELEMENTS = {
     FLAPPY_BIRD: document.querySelector("#flappyBird"),
+    GROUND: document.querySelector("#ground"),
 }
 
 const CONST = {
@@ -34,16 +35,21 @@ function updateCONST(k) {
         HEIGHT: k * 35,
         WIDTH: k * 50,
     };
+    const fbSpeed = 4 * k;
     CONST.TUBE = {
         HEIGHT: 535.38 * k, //320
         WIDTH: 87 * k, //52
         //DISTANCE: 156 * k,
         GAP: bodyRect.width / 2,
         PASSAGE_DISTANCE: 200 * k,
-        SPEED: 4 * k,
+        SPEED: fbSpeed,
     };
+    CONST.GROUND = {
+        HEIGHT: 58 * k,
+        ANIMATION_DURATION: 0.115 / k,//fbSpeed,
+    }
 }
-resizeHandler();
+updateCONST(window.innerHeight / 953);
 
 function resetGame() {
 
@@ -57,6 +63,7 @@ function loseGame() {
 
 }
 
+let tubes = [new Tube(), new Tube(), new Tube()];
 const flappyBird = {
     y: CONST.WINDOW_SIZE.HEIGHT / 2,
     velocity: 0,
@@ -75,7 +82,6 @@ function Tube(passageHeight = Math.random() * 0.3 + 0.3) {
     }
 }
 
-let tubes = [new Tube(), new Tube(), new Tube()];
 let counts = 0;
 
 function createTubeElement(tube) {
@@ -105,15 +111,25 @@ function render() {
     // document.querySelectorAll(".tubes").forEach(t=> tubes.find(tube=>tube.id === +t.dataset.id) )
     tubes.map(t => t.elements.map(e => e.style.left = t.x + "px"));
 }
+
 function updateElementStyle() {
     ELEMENTS.FLAPPY_BIRD.style.width = CONST.FLAPPY_BIRD.WIDTH + "px";
     ELEMENTS.FLAPPY_BIRD.style.height = CONST.FLAPPY_BIRD.HEIGHT + "px";
+    tubes.forEach(tube => {
+        tube.elements.map(tubeElement => {
+            tubeElement.style.width = CONST.TUBE.WIDTH + "px";
+            tubeElement.style.height = CONST.TUBE.HEIGHT + "px";
+            tubeElement.style.left = tube.x + "px";
+        });
+    });
+    ELEMENTS.GROUND.style.animationDuration = CONST.GROUND.ANIMATION_DURATION + "s";
 }
+updateElementStyle();
 function game_tick() {
     const { GRAVITY, MAX_VELOCITY, WINDOW_SIZE } = CONST;
 
     flappyBird.velocity = flappyBird.velocity - GRAVITY * ALPHA < MAX_VELOCITY ? flappyBird.velocity - GRAVITY * ALPHA : -MAX_VELOCITY;
-    
+
     flappyBird.y += flappyBird.velocity * ALPHA;
 
     flappyBirdHitbox = ELEMENTS.FLAPPY_BIRD.getBoundingClientRect();
@@ -137,7 +153,6 @@ setInterval(game_tick, TICKS_COUNT);
 function clickHandler(e) {
     flappyBird.jump()
 }
-
 
 document.addEventListener('click', clickHandler);
 window.addEventListener('resize', resizeHandler);
