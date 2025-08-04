@@ -77,6 +77,33 @@ body {
     aspect-ratio: 2/3;
 }
 
+#get-ready{
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-image: url("../assets/sprites/message.png");
+    height: 100%;
+    width: 100%;
+    background-repeat: no-repeat;
+    background-size:calc(100vh/3);
+    background-position:center;
+    z-index: 5;
+}
+
+#game-over{
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-image: url("../assets/sprites/gameover.png");
+    height: 100%;
+    width: 100%;
+    background-repeat: no-repeat;
+    background-size:calc(100vh/3);
+    background-position:center;
+    z-index: 5;
+    animation: game-over-animation 1s ease-in-out 1 forwards;
+}
+
 @keyframes ground-movement {
     0% {
         background-position: 0 0;
@@ -108,5 +135,20 @@ body {
     }
     100%{
         transform: rotate(80deg);
+    }
+}
+
+@keyframes game-over-animation {
+    0%{
+        transform: translateY(0);
+        opacity: 0;
+    }
+    80%{
+        transform: translateY(-20px);
+        opacity: 0.5;
+    }
+    100%{
+        transform: translateY(-15px);
+        opacity: 1;
     }
 }
