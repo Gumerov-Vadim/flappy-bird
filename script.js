@@ -2,19 +2,16 @@ const FPS = 60;
 const TICKS_COUNT = 1000 / FPS;
 const ALPHA = 50 / FPS;
 const GAME_STATES = {
-    GAME_START: "game-start",
-    GAME_PLAYING: "game-playing",
-    GAME_LOSE: "game-lose",
-}
-const STATES = {
-    game: GAME_STATES.GAME_START,
-    menu: false,
+    START: "game-start",
+    PLAYING: "game-playing",
+    LOSE: "game-lose",
 }
 const ELEMENTS = {
     GAME_FIELD: document.querySelector("#game-field"),
     FLAPPY_BIRD: document.querySelector("#flappyBird"),
     GROUND: document.querySelector("#ground"),
     SCOREBOARD: document.querySelector("#scoreboard"),
+    GAME_OVER: document.querySelector("#game-over"),
 }
 
 const CONST = {
@@ -102,6 +99,10 @@ class Scoreboard {
             ELEMENTS.SCOREBOARD.append(number);
         });
     }
+    reset() {
+        this.score = 0;
+        this.updateScoreboard();
+    }
 }
 
 const MODEL = {
@@ -115,21 +116,56 @@ const MODEL = {
                 ELEMENTS.FLAPPY_BIRD.style.animation = 'flappy-bird-flap 0.3s linear 1';
             }, 0);
         },
+
     },
     TUBES: [new Tube(), new Tube(), new Tube()],
     SCOREBOARD: new Scoreboard(),
 }
-function resetGame() {
 
+const GAME = {
+    _gameInterval: null,
+    STATE: GAME_STATES.START,
+
+    reset: function () {
+        updateElementStyle();
+        this.STATE = GAME_STATES.START;
+        MODEL.SCOREBOARD.reset();
+        MODEL.FLAPPY_BIRD.y = CONST.WINDOW_SIZE.HEIGHT / 2;
+        MODEL.FLAPPY_BIRD.velocity = 0;
+        ELEMENTS.FLAPPY_BIRD.style.animation = 'none';
+        MODEL.TUBES.map((t, i) => t.x = CONST.WINDOW_SIZE.WIDTH + CONST.TUBE.GAP * (i + 1));
+        clearInterval(this._gameInterval);
+        this._gameInterval = setInterval(game_beforeStart, TICKS_COUNT);
+        ELEMENTS.GAME_OVER.style.animation = 'none';
+    },
+
+    start: function () {
+        this.STATE = GAME_STATES.PLAYING;
+        clearInterval(this._gameInterval);
+        this._gameInterval = setInterval(game_tick, TICKS_COUNT);
+    },
+
+    lose: function () {
+        clearInterval(this._gameInterval);
+        this._gameInterval = setInterval(game_over, TICKS_COUNT);
+
+
+        ELEMENTS.FLAPPY_BIRD.style.animation = 'none';
+        setTimeout(() => {
+            ELEMENTS.FLAPPY_BIRD.style.animation = 'flappy-bird-falling 0.4s linear 1 forwards';
+        }, 0);
+
+        this.STATE = null;
+        setTimeout(() => { this.STATE = GAME_STATES.LOSE; }, 1000);
+
+        ELEMENTS.GAME_OVER.style.animation = 'none';
+        ELEMENTS.GROUND.style.animation = 'none';
+        setTimeout(() => {
+            ELEMENTS.GAME_OVER.style.animation = 'game-over-animation 1s ease-in-out 1 forwards';
+        }, 0);
+    }
 }
 
-function startGame() {
-
-}
-
-function loseGame() {
-
-}
 
 function Tube(passageHeight = Math.random() * 0.3 + 0.3) {
     this.passageHeight = passageHeight;
@@ -145,6 +181,7 @@ function Tube(passageHeight = Math.random() * 0.3 + 0.3) {
 }
 
 ELEMENTS.FLAPPY_BIRD.addEventListener('animationend', (event) => {
+    if (GAME.STATE !== GAME_STATES.PLAYING) return;
     if (event.animationName === 'flappy-bird-flap') {
         ELEMENTS.FLAPPY_BIRD.style.animation = 'none';
         setTimeout(() => {
@@ -181,7 +218,6 @@ MODEL.TUBES.map(createTubeElement);
 
 function render() {
     ELEMENTS.FLAPPY_BIRD.style.bottom = MODEL.FLAPPY_BIRD.y + "px";
-    // document.querySelectorAll(".tubes").forEach(t=> MODEL.TUBES.find(tube=>tube.id === +t.dataset.id) )
     MODEL.TUBES.map(t => t.elements.map(e => e.style.left = t.x + "px"));
 }
 
@@ -196,6 +232,8 @@ function updateElementStyle() {
             tubeElement.style.left = tube.x + "px";
         });
     });
+
+    ELEMENTS.GROUND.style.animation = 'ground-movement 0.115s linear infinite';
     ELEMENTS.GROUND.style.animationDuration = CONST.GROUND.ANIMATION_DURATION + "s";
     ELEMENTS.GROUND.style.height = CONST.GROUND.HEIGHT + "px";
 
@@ -204,7 +242,29 @@ function updateElementStyle() {
 }
 updateElementStyle();
 
+function game_over() {
+    if (MODEL.FLAPPY_BIRD.y > CONST.GROUND.HEIGHT) {
+        const { GRAVITY, MAX_VELOCITY, WINDOW_SIZE } = CONST;
+        MODEL.FLAPPY_BIRD.velocity = MODEL.FLAPPY_BIRD.velocity - GRAVITY * ALPHA < MAX_VELOCITY ? MODEL.FLAPPY_BIRD.velocity - GRAVITY * ALPHA : -MAX_VELOCITY;
+
+        MODEL.FLAPPY_BIRD.y += MODEL.FLAPPY_BIRD.velocity * ALPHA;
+        render();
+    }
+}
+
+function game_beforeStart() {
+    const maxD = CONST.WINDOW_SIZE.HEIGHT * 0.05;
+    if (MODEL.FLAPPY_BIRD.y < CONST.WINDOW_SIZE.HEIGHT / 2 - maxD) {
+        MODEL.FLAPPY_BIRD.y = CONST.WINDOW_SIZE.HEIGHT / 2;
+        console.log(1);
+        return;
+    }
+    MODEL.FLAPPY_BIRD.y = CONST.WINDOW_SIZE.HEIGHT / 2 + Math.sin(Date.now() * 0.001) * maxD;
+    render();
+}
+
 function game_tick() {
+    console.log(ELEMENTS.FLAPPY_BIRD.style.animation);
     const { GRAVITY, MAX_VELOCITY, WINDOW_SIZE } = CONST;
 
     MODEL.FLAPPY_BIRD.velocity = MODEL.FLAPPY_BIRD.velocity - GRAVITY * ALPHA < MAX_VELOCITY ? MODEL.FLAPPY_BIRD.velocity - GRAVITY * ALPHA : -MAX_VELOCITY;
@@ -226,15 +286,24 @@ function game_tick() {
     });
 
     if (isLose())
-        console.log("lose");
+        GAME.lose();
     render();
 }
 
-setInterval(game_tick, TICKS_COUNT);
-
 function clickHandler(e) {
-    MODEL.FLAPPY_BIRD.jump()
+    switch (GAME.STATE) {
+        case GAME_STATES.PLAYING:
+            MODEL.FLAPPY_BIRD.jump();
+            break;
+        case GAME_STATES.START:
+            GAME.start();
+            break;
+        case GAME_STATES.LOSE:
+            GAME.reset();
+            break;
+    }
 }
 
+GAME.reset();
 document.addEventListener('click', clickHandler);
 window.addEventListener('resize', resizeHandler);
