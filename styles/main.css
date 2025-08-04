@@ -41,6 +41,7 @@ body {
     position: absolute;
     bottom: 40%;
     z-index: 2;
+    animation: flappy-bird-flap 0.5s linear infinite;
 }
 
 .tube {
@@ -150,5 +151,17 @@ body {
     100%{
         transform: translateY(-15px);
         opacity: 1;
+    }
+}
+
+@keyframes flappy-bird-flap {
+    0%{
+        background-image: url("../assets/sprites/yellowbird-upflap.png");
+    }
+    33%{
+        background-image: url("../assets/sprites/yellowbird-midflap.png");
+    }
+    66%{
+        background-image: url("../assets/sprites/yellowbird-downflap.png");
     }
 }
