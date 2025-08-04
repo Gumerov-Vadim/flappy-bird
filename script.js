@@ -256,7 +256,6 @@ function game_beforeStart() {
     const maxD = CONST.WINDOW_SIZE.HEIGHT * 0.05;
     if (MODEL.FLAPPY_BIRD.y < CONST.WINDOW_SIZE.HEIGHT / 2 - maxD) {
         MODEL.FLAPPY_BIRD.y = CONST.WINDOW_SIZE.HEIGHT / 2;
-        console.log(1);
         return;
     }
     MODEL.FLAPPY_BIRD.y = CONST.WINDOW_SIZE.HEIGHT / 2 + Math.sin(Date.now() * 0.001) * maxD;
@@ -264,7 +263,6 @@ function game_beforeStart() {
 }
 
 function game_tick() {
-    console.log(ELEMENTS.FLAPPY_BIRD.style.animation);
     const { GRAVITY, MAX_VELOCITY, WINDOW_SIZE } = CONST;
 
     MODEL.FLAPPY_BIRD.velocity = MODEL.FLAPPY_BIRD.velocity - GRAVITY * ALPHA < MAX_VELOCITY ? MODEL.FLAPPY_BIRD.velocity - GRAVITY * ALPHA : -MAX_VELOCITY;
